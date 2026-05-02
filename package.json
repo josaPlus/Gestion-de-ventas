@@ -1,0 +1,16 @@
+{
+  "name": "ventas-app",
+  "version": "1.0.0",
+  "description": "Aplicación de gestión de ventas de piñas",
+  "private": true,
+  "scripts": {
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend-web && npm run dev",
+    "build:backend": "cd backend && npm run build",
+    "build:frontend": "cd frontend-web && npm run build",
+    "test": "echo \"No tests yet\""
+  },
+  "keywords": ["ventas", "gestion", "piñas"],
+  "author": "Josafat",
+  "license": "MIT"
+}
