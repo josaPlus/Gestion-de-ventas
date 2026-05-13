@@ -10,6 +10,7 @@ import {
 import Card from '../components/Card';
 import Input from '../components/Input';
 import Badge from '../components/Badge';
+import ExportButton from '../components/ExportButton';
 import {
   LineChart,
   Line,
@@ -93,9 +94,24 @@ export default function Reportes() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-white">Reportes y Análisis</h1>
-        <p className="text-slate-400 mt-1">Visualiza análisis detallados de tus ventas</p>
+      <div className="flex justify-between items-start">
+        <div>
+          <h1 className="text-3xl font-bold text-white">Reportes y Análisis</h1>
+          <p className="text-slate-400 mt-1">Visualiza análisis detallados de tus ventas</p>
+        </div>
+        <ExportButton
+          tipo="reportes"
+          datos={{
+            clientesConSaldo: [],
+            productosVendidos: [],
+            totalVendido: 0,
+            totalPagado: 0,
+            totalPendiente: 0,
+            totalClientes: 0,
+            totalTransacciones: 0
+          }}
+          nombreArchivo="Reportes"
+        />
       </div>
 
       {/* Tabs */}

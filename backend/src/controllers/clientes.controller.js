@@ -52,12 +52,13 @@ export async function getClienteById(req, res) {
     );
 
     const saldoPendiente = await db.get(`
-      SELECT COALESCE(SUM(CASE
-        WHEN estado_pago IN ('no_pagado', 'pendiente_de_completar') THEN monto_final
-        ELSE 0
-      END), 0) as saldo
-      FROM notas_remision
-      WHERE cliente_id = ?
+      SELECT COALESCE(SUM(
+        nr.monto_final - COALESCE((
+          SELECT SUM(monto_pagado) FROM pagos WHERE nota_id = nr.id
+        ), 0)
+      ), 0) as saldo
+      FROM notas_remision nr
+      WHERE nr.cliente_id = ? AND nr.estado_pago IN ('no_pagado', 'pendiente_de_completar')
     `, [id]);
 
     res.json({

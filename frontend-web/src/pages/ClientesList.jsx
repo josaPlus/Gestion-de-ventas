@@ -8,6 +8,7 @@ import Button from '../components/Button';
 import Input from '../components/Input';
 import Badge from '../components/Badge';
 import Modal from '../components/Modal';
+import ExportButton from '../components/ExportButton';
 import { Plus, Edit2, Trash2, TrendingUp } from 'lucide-react';
 
 export default function ClientesList() {
@@ -46,13 +47,20 @@ export default function ClientesList() {
           <h1 className="text-3xl font-bold text-white">Clientes</h1>
           <p className="text-slate-400 mt-1">Gestiona tu base de {clientes.length} clientes</p>
         </div>
-        <Button
-          variant="primary"
-          onClick={() => navigate('/clientes/nuevo')}
-        >
-          <Plus size={20} className="inline mr-2" />
-          Nuevo Cliente
-        </Button>
+        <div className="flex gap-3">
+          <ExportButton
+            tipo="clientes"
+            datos={clientes}
+            nombreArchivo="Clientes"
+          />
+          <Button
+            variant="primary"
+            onClick={() => navigate('/clientes/nuevo')}
+          >
+            <Plus size={20} className="inline mr-2" />
+            Nuevo Cliente
+          </Button>
+        </div>
       </div>
 
       {/* Búsqueda */}

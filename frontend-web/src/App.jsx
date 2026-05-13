@@ -13,6 +13,10 @@ import VentasHistorial from './pages/VentasHistorial';
 import EditarVenta from './pages/EditarVenta';
 import PagosGestion from './pages/PagosGestion';
 import Reportes from './pages/Reportes';
+import ReporteVentasDetallado from './pages/ReporteVentasDetallado';
+import GestionBackups from './pages/GestionBackups';
+import ExportarRegistroCompleto from './pages/ExportarRegistroCompleto';
+import NotasRemision from './pages/NotasRemision';
 
 // Componentes
 import Layout from './components/Layout';
@@ -106,7 +110,7 @@ export default function App() {
           element={
             <PrivateRoute>
               <Layout>
-                <VentasHistorial />
+                <NotasRemision />
               </Layout>
             </PrivateRoute>
           }
@@ -137,6 +141,36 @@ export default function App() {
             <PrivateRoute>
               <Layout>
                 <Reportes />
+              </Layout>
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/reportes/ventas-detallado"
+          element={
+            <PrivateRoute>
+              <Layout>
+                <ReporteVentasDetallado />
+              </Layout>
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/backups"
+          element={
+            <PrivateRoute>
+              <Layout>
+                <GestionBackups />
+              </Layout>
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/exportar-registro"
+          element={
+            <PrivateRoute>
+              <Layout>
+                <ExportarRegistroCompleto />
               </Layout>
             </PrivateRoute>
           }

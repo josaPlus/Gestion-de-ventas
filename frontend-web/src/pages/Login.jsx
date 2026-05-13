@@ -118,7 +118,7 @@ export default function Login() {
               label="Usuario"
               type="text"
               name="username"
-              placeholder="Ej: josafat"
+              placeholder="Ej: Pedro123"
               value={formData.username}
               onChange={handleChange}
               error={errors.username}

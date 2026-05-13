@@ -7,6 +7,7 @@ import Button from '../components/Button';
 import Input from '../components/Input';
 import Modal from '../components/Modal';
 import Badge from '../components/Badge';
+import ExportButton from '../components/ExportButton';
 import { DollarSign, AlertCircle, Check } from 'lucide-react';
 
 export default function PagosGestion() {
@@ -111,9 +112,16 @@ export default function PagosGestion() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-white">Gestión de Pagos</h1>
-        <p className="text-slate-400 mt-1">Gestiona cobros pendientes y registra pagos</p>
+      <div className="flex justify-between items-start">
+        <div>
+          <h1 className="text-3xl font-bold text-white">Gestión de Pagos</h1>
+          <p className="text-slate-400 mt-1">Gestiona cobros pendientes y registra pagos</p>
+        </div>
+        <ExportButton
+          tipo="pagos"
+          datos={ventas.filter(v => v.estado_pago === 'no_pagado' || v.estado_pago === 'pendiente_de_completar')}
+          nombreArchivo="Pagos_Pendientes"
+        />
       </div>
 
       {/* Métricas */}

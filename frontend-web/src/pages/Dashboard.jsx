@@ -4,7 +4,8 @@ import { fetchVentasThunk } from '../redux/thunks/ventasThunks';
 import { fetchClientesThunk } from '../redux/thunks/clientesThunks';
 import Card from '../components/Card';
 import Badge from '../components/Badge';
-import { TrendingUp, Users, ShoppingCart, DollarSign } from 'lucide-react';
+import GenerarNotaRemisionModal from '../components/GenerarNotaRemisionModal';
+import { TrendingUp, Users, ShoppingCart, DollarSign, FileText } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 export default function Dashboard() {
@@ -21,6 +22,7 @@ export default function Dashboard() {
 
   const [chartData, setChartData] = useState([]);
   const [ultimasVentas, setUltimasVentas] = useState([]);
+  const [notaRemisionModal, setNotaRemisionModal] = useState(null);
 
   useEffect(() => {
     dispatch(fetchVentasThunk());
@@ -285,6 +287,7 @@ export default function Dashboard() {
                   <th className="px-4 py-3 text-left text-slate-300">Fecha</th>
                   <th className="px-4 py-3 text-right text-slate-300">Monto</th>
                   <th className="px-4 py-3 text-center text-slate-300">Estado</th>
+                  <th className="px-4 py-3 text-center text-slate-300">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-700">
@@ -303,6 +306,15 @@ export default function Dashboard() {
                         {getEstadoLabel(venta.estado_pago)}
                       </Badge>
                     </td>
+                    <td className="px-4 py-3 text-center">
+                      <button
+                        onClick={() => setNotaRemisionModal(venta)}
+                        className="p-2 text-purple-400 hover:bg-purple-500/20 rounded-lg transition-colors"
+                        title="Generar nota de remisión"
+                      >
+                        <FileText size={16} />
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -310,6 +322,15 @@ export default function Dashboard() {
           </div>
         )}
       </Card>
+
+      {/* Modal Generar Nota de Remisión */}
+      <GenerarNotaRemisionModal
+        isOpen={!!notaRemisionModal}
+        onClose={() => setNotaRemisionModal(null)}
+        venta={notaRemisionModal}
+        cliente={notaRemisionModal ? clientes.find(c => c.id === notaRemisionModal.cliente_id) : null}
+        detallesVenta={notaRemisionModal?.detalles || []}
+      />
     </div>
   );
 }

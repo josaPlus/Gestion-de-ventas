@@ -5,7 +5,10 @@ import {
   ShoppingCart,
   FileText,
   BarChart3,
-  DollarSign
+  DollarSign,
+  TrendingUp,
+  HardDrive,
+  Download
 } from 'lucide-react';
 import { useSelector } from 'react-redux';
 
@@ -19,7 +22,10 @@ export default function Sidebar() {
     { path: '/ventas', label: 'Ventas', icon: ShoppingCart },
     { path: '/notas', label: 'Notas de Remisión', icon: FileText },
     { path: '/pagos', label: 'Pagos', icon: DollarSign },
-    { path: '/reportes', label: 'Reportes', icon: BarChart3 }
+    { path: '/reportes/ventas-detallado', label: 'Reporte de Ventas', icon: TrendingUp },
+    { path: '/reportes', label: 'Reportes', icon: BarChart3 },
+    { path: '/exportar-registro', label: 'Exportar Registro', icon: Download },
+    { path: '/backups', label: 'Backups', icon: HardDrive }
   ];
 
   const isActive = (path) => location.pathname === path;

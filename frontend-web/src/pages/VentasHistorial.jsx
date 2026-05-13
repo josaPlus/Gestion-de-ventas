@@ -8,7 +8,9 @@ import Button from '../components/Button';
 import Input from '../components/Input';
 import Badge from '../components/Badge';
 import Modal from '../components/Modal';
-import { Edit2, Trash2, Eye, Download } from 'lucide-react';
+import ExportButton from '../components/ExportButton';
+import GenerarNotaRemisionModal from '../components/GenerarNotaRemisionModal';
+import { Edit2, Trash2, Eye, Download, FileText, Plus } from 'lucide-react';
 import { TIPOS_HILO } from '../utils/constants';
 
 export default function VentasHistorial() {
@@ -26,6 +28,7 @@ export default function VentasHistorial() {
   });
   const [detalleModal, setDetalleModal] = useState(null);
   const [deleteModal, setDeleteModal] = useState(null);
+  const [notaRemisionModal, setNotaRemisionModal] = useState(null);
   const [page, setPage] = useState(0);
   const pageSize = 10;
 
@@ -80,9 +83,26 @@ export default function VentasHistorial() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-white">Historial de Ventas</h1>
-        <p className="text-slate-400 mt-1">Todas tus transacciones ({ventas.length} total)</p>
+      <div className="flex justify-between items-start">
+        <div>
+          <h1 className="text-3xl font-bold text-white">Historial de Ventas</h1>
+          <p className="text-slate-400 mt-1">Todas tus transacciones ({ventas.length} total)</p>
+        </div>
+        <div className="flex gap-3">
+          <Button
+            onClick={() => navigate('/ventas/nueva')}
+            variant="primary"
+            className="flex items-center gap-2"
+          >
+            <Plus size={20} />
+            Nueva Venta
+          </Button>
+          <ExportButton
+            tipo="ventas"
+            datos={ventas}
+            nombreArchivo="Ventas_Historial"
+          />
+        </div>
       </div>
 
       {/* Filtros */}
@@ -186,6 +206,13 @@ export default function VentasHistorial() {
                           title="Ver detalles"
                         >
                           <Eye size={16} />
+                        </button>
+                        <button
+                          onClick={() => setNotaRemisionModal(venta)}
+                          className="p-2 text-purple-400 hover:bg-purple-500/20 rounded-lg transition-colors"
+                          title="Generar nota de remisión"
+                        >
+                          <FileText size={16} />
                         </button>
                         <button
                           onClick={() => navigate(`/ventas/${venta.id}/editar`)}
@@ -355,6 +382,15 @@ export default function VentasHistorial() {
           Esta acción no se puede deshacer.
         </p>
       </Modal>
+
+      {/* Modal Generar Nota de Remisión */}
+      <GenerarNotaRemisionModal
+        isOpen={!!notaRemisionModal}
+        onClose={() => setNotaRemisionModal(null)}
+        venta={notaRemisionModal}
+        cliente={notaRemisionModal ? clientes.find(c => c.id === notaRemisionModal.cliente_id) : null}
+        detallesVenta={notaRemisionModal?.detalles || []}
+      />
     </div>
   );
 }
