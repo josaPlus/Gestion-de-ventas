@@ -60,7 +60,8 @@ export default function EditarVenta() {
 
     const datos = {
       estadoPago: formData.estadoPago,
-      notas: formData.notas || null
+      notas: formData.notas || null,
+      ...(formData.estadoPago === 'pagado' && { metodoPago: formData.metodoPago })
     };
 
     const success = await dispatch(updateVentaThunk(id, datos));

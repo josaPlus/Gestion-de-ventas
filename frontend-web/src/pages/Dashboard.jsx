@@ -60,10 +60,10 @@ export default function Dashboard() {
     // Clientes con al menos una venta
     const clientesActivos = new Set(ventas.map(v => v.cliente_id)).size;
 
-    // Por cobrar (estado no pagado o pendiente)
+    // Por cobrar (estado no pagado o pendiente) - usar monto pendiente, no monto final
     const porCobrar = ventas
       .filter(v => v.estado_pago === 'no_pagado' || v.estado_pago === 'pendiente_de_completar')
-      .reduce((sum, v) => sum + v.monto_final, 0);
+      .reduce((sum, v) => sum + (v.monto_pendiente ?? v.monto_final), 0);
 
     setMetrics({
       ventasHoy,

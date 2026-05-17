@@ -92,12 +92,15 @@ export async function registrarPago(req, res) {
 
     // Actualizar estado de pago de la nota
     const nuevoSaldo = saldoPendiente - montoPagado;
-    let nuevoEstado = 'no_pagado';
+    const totalPagadoFinal = pagosAnteriores.totalPagado + montoPagado;
+    let nuevoEstado;
 
     if (nuevoSaldo <= 0) {
       nuevoEstado = 'pagado';
-    } else if (nota.estado_pago !== 'pendiente_de_completar') {
+    } else if (totalPagadoFinal > 0) {
       nuevoEstado = 'pendiente_de_completar';
+    } else {
+      nuevoEstado = 'no_pagado';
     }
 
     await db.run(

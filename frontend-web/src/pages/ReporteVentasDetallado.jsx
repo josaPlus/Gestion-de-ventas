@@ -105,14 +105,16 @@ export default function ReporteVentasDetallado() {
       fecha: moment(d.fecha).format('DD/MM')
     }));
 
-  // Datos para gráfico de distribución por tipo de hilo
+  // Datos para gráfico de distribución por tipo de hilo (iterar detalles, no notas)
   const tiposHilo = {};
   ventasFiltradas.forEach(v => {
-    const tipo = v.tipo_hilo || 'Sin tipo';
-    if (!tiposHilo[tipo]) {
-      tiposHilo[tipo] = { name: tipo, value: 0 };
-    }
-    tiposHilo[tipo].value += v.monto_final || 0;
+    (v.detalles || []).forEach(d => {
+      const tipo = d.tipo_hilo || 'Sin tipo';
+      if (!tiposHilo[tipo]) {
+        tiposHilo[tipo] = { name: tipo, value: 0 };
+      }
+      tiposHilo[tipo].value += d.subtotal || 0;
+    });
   });
   const chartTiposHilo = Object.values(tiposHilo);
 
@@ -348,7 +350,7 @@ export default function ReporteVentasDetallado() {
           </div>
 
           {/* Tabla Detalle */}
-          <Card title={`Detalle de Ventas (${ventasFiltradas.length} registros)`} noPadding>
+          <Card title={`Detalle de Ventas (${ventasFiltradas.length} ventas, ${ventasFiltradas.flatMap(v => v.detalles || []).length} líneas)`} noPadding>
             {ventasFiltradas.length === 0 ? (
               <div className="text-center py-12">
                 <p className="text-slate-400">No hay ventas en el período seleccionado</p>
@@ -371,46 +373,48 @@ export default function ReporteVentasDetallado() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-700">
-                    {ventasFiltradas.map((venta) => (
-                      <tr key={venta.id} className="hover:bg-slate-800/50 transition-colors">
-                        <td className="px-6 py-3 text-blue-400 font-semibold">#{venta.numero_nota}</td>
-                        <td className="px-6 py-3 text-slate-300">
-                          {moment(venta.fecha_venta).format('DD/MM/YYYY')}
-                        </td>
-                        <td className="px-6 py-3 text-white">{venta.cliente_nombre}</td>
-                        <td className="px-6 py-3 text-slate-300">{venta.tipo_hilo || 'N/A'}</td>
-                        <td className="px-6 py-3 text-center text-slate-300">{venta.cantidad || 0}</td>
-                        <td className="px-6 py-3 text-right text-slate-300">
-                          ${parseFloat(venta.precio_unitario || 0).toFixed(2)}
-                        </td>
-                        <td className="px-6 py-3 text-right text-slate-300">
-                          ${parseFloat(venta.subtotal || 0).toFixed(2)}
-                        </td>
-                        <td className="px-6 py-3 text-right text-yellow-400">
-                          ${parseFloat(venta.descuento_aplicado || 0).toFixed(2)}
-                        </td>
-                        <td className="px-6 py-3 text-right font-medium text-green-400">
-                          ${parseFloat(venta.monto_final || 0).toFixed(2)}
-                        </td>
-                        <td className="px-6 py-3 text-center">
-                          <Badge
-                            variant={
-                              venta.estado_pago === 'pagado'
-                                ? 'success'
+                    {ventasFiltradas.flatMap(venta =>
+                      (venta.detalles || []).map((detalle, idx) => (
+                        <tr key={`${venta.id}-${idx}`} className="hover:bg-slate-800/50 transition-colors">
+                          <td className="px-6 py-3 text-blue-400 font-semibold">#{venta.numero_nota}</td>
+                          <td className="px-6 py-3 text-slate-300">
+                            {moment(venta.fecha_venta).format('DD/MM/YYYY')}
+                          </td>
+                          <td className="px-6 py-3 text-white">{venta.cliente_nombre}</td>
+                          <td className="px-6 py-3 text-slate-300">{detalle.tipo_hilo || 'N/A'}</td>
+                          <td className="px-6 py-3 text-center text-slate-300">{detalle.cantidad || 0}</td>
+                          <td className="px-6 py-3 text-right text-slate-300">
+                            ${parseFloat(detalle.precio_unitario || 0).toFixed(2)}
+                          </td>
+                          <td className="px-6 py-3 text-right text-slate-300">
+                            ${parseFloat(detalle.subtotal || 0).toFixed(2)}
+                          </td>
+                          <td className="px-6 py-3 text-right text-yellow-400">
+                            ${parseFloat(venta.descuento_aplicado || 0).toFixed(2)}
+                          </td>
+                          <td className="px-6 py-3 text-right font-medium text-green-400">
+                            ${parseFloat(venta.monto_final || 0).toFixed(2)}
+                          </td>
+                          <td className="px-6 py-3 text-center">
+                            <Badge
+                              variant={
+                                venta.estado_pago === 'pagado'
+                                  ? 'success'
+                                  : venta.estado_pago === 'no_pagado'
+                                  ? 'danger'
+                                  : 'warning'
+                              }
+                            >
+                              {venta.estado_pago === 'pagado'
+                                ? 'Pagado'
                                 : venta.estado_pago === 'no_pagado'
-                                ? 'danger'
-                                : 'warning'
-                            }
-                          >
-                            {venta.estado_pago === 'pagado'
-                              ? 'Pagado'
-                              : venta.estado_pago === 'no_pagado'
-                              ? 'No Pagado'
-                              : 'Pendiente'}
-                          </Badge>
-                        </td>
-                      </tr>
-                    ))}
+                                ? 'No Pagado'
+                                : 'Pendiente'}
+                            </Badge>
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                   {/* Fila de Totales */}
                   <tfoot className="border-t-2 border-slate-700 bg-slate-900/80">

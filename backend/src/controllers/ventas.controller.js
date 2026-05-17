@@ -30,32 +30,61 @@ export async function getNotas(req, res) {
     const { clienteId, estadoPago, desde, hasta } = req.query;
     const db = getDatabase();
 
-    let query = 'SELECT * FROM notas_remision WHERE usuario_id = ?';
+    let query = `SELECT
+      nr.*,
+      COALESCE((SELECT SUM(monto_pagado) FROM pagos WHERE nota_id = nr.id), 0) AS total_pagado,
+      nr.monto_final - COALESCE((SELECT SUM(monto_pagado) FROM pagos WHERE nota_id = nr.id), 0) AS monto_pendiente
+    FROM notas_remision nr
+    WHERE nr.usuario_id = ?`;
     const params = [req.userId];
 
     if (clienteId) {
-      query += ' AND cliente_id = ?';
+      query += ' AND nr.cliente_id = ?';
       params.push(clienteId);
     }
 
     if (estadoPago) {
-      query += ' AND estado_pago = ?';
+      query += ' AND nr.estado_pago = ?';
       params.push(estadoPago);
     }
 
     if (desde) {
-      query += ' AND fecha_venta >= ?';
+      query += ' AND nr.fecha_venta >= ?';
       params.push(desde);
     }
 
     if (hasta) {
-      query += ' AND fecha_venta <= ?';
+      query += ' AND nr.fecha_venta <= ?';
       params.push(hasta);
     }
 
-    query += ' ORDER BY fecha_venta DESC, numero_nota DESC';
+    query += ' ORDER BY nr.fecha_venta DESC, nr.numero_nota DESC';
 
     const notas = await db.all(query, params);
+
+    // Enriquecer notas con sus detalles
+    if (notas.length > 0) {
+      const notaIds = notas.map(n => n.id);
+      const placeholders = notaIds.map(() => '?').join(',');
+      const detalles = await db.all(
+        `SELECT * FROM detalles_nota WHERE nota_id IN (${placeholders})`,
+        notaIds
+      );
+
+      // Agrupar detalles por nota_id
+      const detallesPorNota = {};
+      for (const d of detalles) {
+        if (!detallesPorNota[d.nota_id]) {
+          detallesPorNota[d.nota_id] = [];
+        }
+        detallesPorNota[d.nota_id].push(d);
+      }
+
+      // Asignar detalles a cada nota
+      for (const nota of notas) {
+        nota.detalles = detallesPorNota[nota.id] || [];
+      }
+    }
 
     res.json({ notas });
   } catch (error) {
@@ -70,7 +99,12 @@ export async function getNotaById(req, res) {
     const db = getDatabase();
 
     const nota = await db.get(
-      'SELECT * FROM notas_remision WHERE id = ? AND usuario_id = ?',
+      `SELECT
+        nr.*,
+        COALESCE((SELECT SUM(monto_pagado) FROM pagos WHERE nota_id = nr.id), 0) AS total_pagado,
+        nr.monto_final - COALESCE((SELECT SUM(monto_pagado) FROM pagos WHERE nota_id = nr.id), 0) AS monto_pendiente
+      FROM notas_remision nr
+      WHERE nr.id = ? AND nr.usuario_id = ?`,
       [id, req.userId]
     );
 
@@ -195,7 +229,7 @@ export async function createNota(req, res) {
 export async function updateNota(req, res) {
   try {
     const { id } = req.params;
-    const { estadoPago, notas } = req.body;
+    const { estadoPago, notas, metodoPago } = req.body;
 
     const db = getDatabase();
 
@@ -216,12 +250,44 @@ export async function updateNota(req, res) {
       return res.status(400).json({ error: 'Estado de pago inválido' });
     }
 
+    // Si se cambia a 'pagado', validar y registrar pago
+    if (estadoPago === 'pagado' && nota.estado_pago !== 'pagado') {
+      if (!validateMetodoPago(metodoPago)) {
+        return res.status(400).json({ error: 'Método de pago inválido' });
+      }
+
+      // Calcular saldo pendiente actual
+      const pagosAnteriores = await db.get(
+        'SELECT COALESCE(SUM(monto_pagado), 0) as totalPagado FROM pagos WHERE nota_id = ?',
+        [id]
+      );
+
+      const saldoPendiente = nota.monto_final - pagosAnteriores.totalPagado;
+
+      // Si hay saldo pendiente, registrar el pago
+      if (saldoPendiente > 0) {
+        await db.run(
+          `INSERT INTO pagos (nota_id, monto_pagado, metodo_pago, fecha_pago, notas)
+           VALUES (?, ?, ?, ?, ?)`,
+          [id, saldoPendiente, metodoPago, new Date().toISOString().split('T')[0], 'Pago registrado desde edición de venta']
+        );
+      }
+    }
+
     await db.run(
       'UPDATE notas_remision SET estado_pago = COALESCE(?, estado_pago), notas = COALESCE(?, notas), updated_at = CURRENT_TIMESTAMP WHERE id = ?',
       [estadoPago || null, notas || null, id]
     );
 
-    const notaActualizada = await db.get('SELECT * FROM notas_remision WHERE id = ?', [id]);
+    const notaActualizada = await db.get(
+      `SELECT
+        nr.*,
+        COALESCE((SELECT SUM(monto_pagado) FROM pagos WHERE nota_id = nr.id), 0) AS total_pagado,
+        nr.monto_final - COALESCE((SELECT SUM(monto_pagado) FROM pagos WHERE nota_id = nr.id), 0) AS monto_pendiente
+      FROM notas_remision nr
+      WHERE nr.id = ?`,
+      [id]
+    );
 
     res.json({ nota: notaActualizada });
   } catch (error) {

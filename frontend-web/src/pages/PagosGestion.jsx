@@ -94,8 +94,10 @@ export default function PagosGestion() {
   };
 
   // Calcular totales
-  const totalVendido = saldosPendientes.reduce((sum, s) => sum + (s.monto_total || 0), 0);
-  const totalPagado = saldosPendientes.reduce((sum, s) => sum + ((s.monto_total || 0) - (s.monto_pendiente || 0)), 0);
+  // Total vendido y pagado se calculan de TODAS las ventas (no solo pendientes)
+  const totalVendido = ventas.reduce((sum, v) => sum + (v.monto_final || 0), 0);
+  const totalPagado = ventas.reduce((sum, v) => sum + ((v.monto_final || 0) - (v.monto_pendiente || 0)), 0);
+  // Saldo pendiente sí viene del endpoint filtrado (solo con deuda)
   const totalPendiente = saldosPendientes.reduce((sum, s) => sum + (s.monto_pendiente || 0), 0);
 
   // Clientes con saldo pendiente

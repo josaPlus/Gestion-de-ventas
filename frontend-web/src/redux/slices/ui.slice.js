@@ -23,15 +23,11 @@ const uiSlice = createSlice({
       state.modalData = null;
     },
     addNotification(state, action) {
-      const id = Date.now();
+      const id = Date.now() + Math.random();
       state.notifications.push({
         id,
         ...action.payload
       });
-      // Auto-remove después de 4 segundos
-      setTimeout(() => {
-        state.notifications = state.notifications.filter(n => n.id !== id);
-      }, 4000);
     },
     removeNotification(state, action) {
       state.notifications = state.notifications.filter(n => n.id !== action.payload);
